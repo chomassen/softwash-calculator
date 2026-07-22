@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Clean Streaks Softwash Calculator</title>
+<style>
+  :root{
+    --navy:#0A2540;
+    --navy-dark:#071A2E;
+    --teal:#00C4B4;
+    --teal-dark:#009E91;
+    --white:#FFFFFF;
+    --gray-light:#F1F4F7;
+    --gray-mid:#D7DEE5;
+    --gray-text:#5B6B7A;
+    --water:#2563EB;
+    --sh:#F0A500;
+    --surf:#16A34A;
+    --warn-bg:#FEF3C7;
+    --warn-border:#F59E0B;
+    --warn-text:#7A5300;
+    --error-bg:#FEE2E2;
+    --error-border:#DC2626;
+    --error-text:#7F1D1D;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:var(--gray-light);
+    color:var(--navy);
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ margin:0; }
+  .wrap{ max-width:900px; margin:0 auto; padding:0 14px 40px; }
+
+  /* HEADER */
+  header.app-header{
+    background:var(--navy);
+    color:var(--white);
+    padding:16px 14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  header.app-header .inner{
+    max-width:900px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+  }
+  .logo-box{
+    width:52px; height:52px; min-width:52px;
+    background:var(--teal);
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,0.35);
+  }
+  .logo-box svg{ width:30px; height:30px; color:var(--navy); }
+  .app-title{ font-size:20px; font-weight:800; letter-spacing:.2px; }
+  .app-sub{ font-size:12.5px; color:var(--teal); font-weight:700; margin-top:1px; }
+  .specs-strip{
+    background:var(--navy-dark);
+    color:#B9C6D2;
+    font-size:11.5px;
+    text-align:center;
+    padding:6px 10px;
+    font-weight:600;
+    letter-spacing:.2px;
+  }
+
+  /* SECTION CARD */
+  .card{
+    background:var(--white);
+    border-radius:16px;
+    box-shadow:0 1px 3px rgba(10,37,64,0.12);
+    padding:18px;
+    margin-top:18px;
+  }
+  .card h2{
+    font-size:16px;
+    font-weight:800;
+    color:var(--navy);
+    border-bottom:2px solid var(--gray-light);
+    padding-bottom:10px;
+    margin-bottom:14px;
+  }
+  .card h2 .badge{
+    font-size:10.5px;
+    font-weight:800;
+    background:var(--teal);
+    color:var(--navy);
+    padding:3px 9px;
+    border-radius:999px;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+
+  /* INPUT FIELDS */
+  .field{ margin-bottom:16px; }
+  .field:last-child{ margin-bottom:0; }
+  .field label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-weight:700;
+    font-size:14px;
+    color:var(--navy);
+    margin-bottom:6px;
+  }
+  .info-dot{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:18px; height:18px;
+    border-radius:50%;
+    background:var(--gray-mid);
+    color:var(--navy);
+    font-size:11px;
+    font-weight:800;
+    cursor:help;
+    flex-shrink:0;
+  }
+  .field input[type="number"]{
+    width:100%;
+    font-size:20px;
+    font-weight:800;
+    padding:12px 14px;
+    min-height:48px;
+    border:2px solid var(--gray-mid);
+    border-radius:10px;
+    color:var(--navy);
+    background:var(--white);
+  }
+  .field input[type="number"]:focus{ outline:none; border-color:var(--teal); }
+  .field .unit{ font-size:12.5px; color:var(--gray-text); font-weight:600; margin-top:4px; }
+  .input-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+  @media(min-width:640px){
+    .input-grid{ grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  }
+
+  /* MESSAGES */
+  .msg{
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:13.5px;
+    font-weight:600;
+    margin-bottom:10px;
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+  }
+  .msg:last-child{ margin-bottom:0; }
+  .msg.warn{ background:var(--warn-bg); border-left:5px solid var(--warn-border); color:var(--warn-text); }
+  .msg.error{ background:var(--error-bg); border-left:5px solid var(--error-border); color:var(--error-text); font-weight:800; }
+
+  /* CHEAT SHEET */
+  .cheat-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  @media(min-width:640px){
+    .cheat-grid{ grid-template-columns:1fr 1fr; }
+  }
+  .cheat-card{
+    border:2px solid var(--gray-mid);
+    border-radius:12px;
+    padding:12px 14px;
+    text-align:left;
+    background:var(--white);
+    cursor:pointer;
+    min-height:44px;
+    transition:border-color .15s, background .15s;
+  }
+  .cheat-card:hover, .cheat-card:focus{ border-color:var(--teal); background:#F0FBFA; }
+  .cheat-card.na{ cursor:pointer; opacity:.85; }
+  .cheat-card .app-name{ font-weight:800; font-size:14px; color:var(--navy); }
+  .cheat-card .range{ font-weight:800; font-size:15px; color:var(--teal-dark); margin-top:3px; }
+  .cheat-card .range.na{ color:var(--error-border); }
+  .cheat-card .note{ font-size:12px; color:var(--gray-text); margin-top:3px; }
+
+  /* MODAL */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(7,26,46,0.6);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:16px;
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal-box{
+    background:var(--white); border-radius:16px; max-width:380px; width:100%;
+    padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.3);
+  }
+  .modal-box h3{ font-size:16px; font-weight:800; margin-bottom:6px; color:var(--navy); }
+  .modal-box p{ font-size:13px; color:var(--gray-text); margin:0 0 14px; }
+  .modal-btns{ display:flex; flex-direction:column; gap:8px; }
+  .modal-btn{
+    padding:14px; border-radius:10px; border:2px solid var(--navy);
+    background:var(--white); color:var(--navy); font-weight:800; font-size:15px;
+    cursor:pointer; min-height:48px;
+  }
+  .modal-btn:hover{ background:var(--navy); color:var(--white); }
+  .modal-close{
+    margin-top:10px; width:100%; padding:12px; border-radius:10px; border:none;
+    background:var(--gray-light); color:var(--navy); font-weight:700; cursor:pointer; min-height:44px;
+  }
+
+  /* DIALS */
+  .dial-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:20px;
+  }
+  @media(min-width:640px){
+    .dial-grid{ grid-template-columns:1fr 1fr 1fr; }
+  }
+  .dial-unit{ text-align:center; }
+  .dial-unit svg{ width:100%; max-width:200px; height:auto; }
+  .dial-needle{
+    transition: transform .45s cubic-bezier(.4,1.4,.6,1);
+  }
+  .dial-setto{
+    font-size:22px; font-weight:900; color:var(--navy); margin-top:2px;
+  }
+  .dial-label{
+    font-size:13px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-top:2px;
+  }
+  .dial-zero-warn{ font-size:11px; color:var(--error-border); font-weight:700; margin-top:2px; }
+
+  /* RESULTS */
+  .breakdown{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  @media(min-width:640px){ .breakdown{ grid-template-columns:1fr 1fr 1fr; } }
+  .breakdown .item{
+    border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700;
+    border-left:5px solid; background:var(--gray-light);
+  }
+  .breakdown .item .lab{ font-size:11px; text-transform:uppercase; letter-spacing:.5px; font-weight:800; color:var(--gray-text); }
+  .breakdown .item .val{ font-size:15px; margin-top:2px; }
+
+  table.results{
+    width:100%; border-collapse:collapse; font-size:14px;
+  }
+  table.results tr{ border-bottom:1px solid var(--gray-light); }
+  table.results tr:last-child{ border-bottom:none; }
+  table.results td{ padding:10px 4px; }
+  table.results td.label{ font-weight:700; color:var(--gray-text); }
+  table.results td.value{ font-weight:800; color:var(--navy); text-align:right; font-size:16px; }
+
+  /* COLLAPSIBLE */
+  details.collapsible{
+    background:var(--white); border-radius:16px; box-shadow:0 1px 3px rgba(10,37,64,0.12);
+    margin-top:18px; padding:0; overflow:hidden;
+  }
+  details.collapsible summary{
+    cursor:pointer; list-style:none; padding:18px; font-weight:800; font-size:16px; color:var(--navy);
+    display:flex; align-items:center; justify-content:space-between; min-height:44px;
+  }
+  details.collapsible summary::-webkit-details-marker{ display:none; }
+  details.collapsible summary::after{
+    content:"+"; font-size:22px; color:var(--teal-dark); font-weight:900;
+  }
+  details.collapsible[open] summary::after{ content:"\2212"; }
+  details.collapsible .content{ padding:0 18px 18px; }
+
+  .cal-step{
+    background:var(--gray-light); border-radius:10px; padding:12px 14px; margin-bottom:12px; font-size:13.5px;
+  }
+  .cal-step h4{ font-size:14px; font-weight:800; color:var(--navy); margin:0 0 6px; }
+  .cal-step ol{ margin:0; padding-left:18px; }
+  .cal-step li{ margin-bottom:4px; }
+  .cal-warning{
+    background:var(--error-bg); border-left:5px solid var(--error-border); color:var(--error-text);
+    border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700; margin-bottom:12px;
+  }
+
+  .btn{
+    padding:13px 18px; border-radius:10px; border:none; font-weight:800; font-size:14px;
+    cursor:pointer; min-height:44px;
+  }
+  .btn-primary{ background:var(--teal); color:var(--navy); }
+  .btn-primary:hover{ background:var(--teal-dark); }
+  .btn-secondary{ background:var(--gray-light); color:var(--navy); border:2px solid var(--gray-mid); }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+
+  .cal-badge-ok{
+    display:inline-block; background:#DCFCE7; color:var(--surf); font-weight:800; font-size:12px;
+    padding:4px 10px; border-radius:999px; margin-bottom:4px;
+  }
+
+  footer.app-footer{
+    text-align:center; padding:24px 14px; font-size:12.5px; color:var(--gray-text);
+  }
+  footer.app-footer a{ color:var(--teal-dark); font-weight:700; text-decoration:none; }
+
+  @media print{
+    header.app-header, .specs-strip, .cheat-grid, details.collapsible summary, .btn-row, .modal-backdrop { display:none !important; }
+    .card{ box-shadow:none; border:1px solid #ccc; }
+    body{ background:#fff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="inner">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2C12 2 5 10.5 5 15a7 7 0 0014 0c0-4.5-7-13-7-13z" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="app-title">Clean Streaks</div>
+      <div class="app-sub">Softwash Calculator</div>
+    </div>
+  </div>
+</header>
+<div class="specs-strip">10:10 3-Way Manifold &bull; P40 Pump on Honda GX200 &bull; 300 PSI @ 11 GPM &bull; 1&quot; Lines</div>
+
+<div class="wrap">
+
+  <!-- MAIN INPUT PANEL -->
+  <section class="card" id="input-panel">
+    <h2>Mix Setup</h2>
+    <div class="input-grid">
+      <div class="field">
+        <label>Stock SH Strength (%)
+          <span class="info-dot" title="The actual chlorine percentage of the SH in your tank. Fresh 12.5% is standard. SH degrades over time — test if unsure.">i</span>
+        </label>
+        <input type="number" id="stockSH" min="0" max="20" step="0.1" value="12.5">
+        <div class="unit">Range 0&ndash;20% &bull; default 12.5%</div>
+      </div>
+      <div class="field">
+        <label>Target Finished SH (%)
+          <span class="info-dot" title="The chlorine percentage you want in the mix hitting the surface.">i</span>
+        </label>
+        <input type="number" id="targetSH" min="0" max="20" step="0.05" value="3">
+        <div class="unit">Or tap a cheat sheet card below</div>
+      </div>
+      <div class="field">
+        <label>Surfactant Dose (oz/gal)
+          <span class="info-dot" title="How many ounces of soap per gallon of finished mix. Typical range: 0.5–2 oz/gal for generic surfactant.">i</span>
+        </label>
+        <input type="number" id="surfDose" min="0" max="10" step="0.05" value="1">
+        <div class="unit">Typical range 0.5&ndash;2 oz/gal</div>
+      </div>
+    </div>
+    <div id="messages" style="margin-top:14px;"></div>
+  </section>
+
+  <!-- CHEAT SHEET -->
+  <section class="card" id="cheat-sheet">
+    <h2>Common Mixes Cheat Sheet</h2>
+    <div class="cheat-grid" id="cheatGrid"></div>
+  </section>
+
+  <!-- DIALS -->
+  <section class="card" id="dial-panel">
+    <h2>Recommended Dial Settings <span class="badge" id="calBadge" style="display:none;">Calibrated</span></h2>
+    <div class="dial-grid">
+      <div class="dial-unit">
+        <div id="gauge-water"></div>
+        <div class="dial-setto" style="color:var(--water)">Set to: <span id="water-num">0.0</span></div>
+        <div class="dial-label" style="color:var(--water)">Water</div>
+        <div class="dial-zero-warn" id="water-zero" style="display:none;">Valve fully closed</div>
+      </div>
+      <div class="dial-unit">
+        <div id="gauge-sh"></div>
+        <div class="dial-setto" style="color:var(--sh)">Set to: <span id="sh-num">0.0</span></div>
+        <div class="dial-label" style="color:var(--sh)">SH</div>
+        <div class="dial-zero-warn" id="sh-zero" style="display:none;">Valve fully closed</div>
+      </div>
+      <div class="dial-unit">
+        <div id="gauge-surf"></div>
+        <div class="dial-setto" style="color:var(--surf)">Set to: <span id="surf-num">0.0</span></div>
+        <div class="dial-label" style="color:var(--surf)">Surfactant</div>
+        <div class="dial-zero-warn" id="surf-zero" style="display:none;">Valve fully closed</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="card" id="results-panel">
+    <h2>Per Gallon of Finished Mix</h2>
+    <div class="breakdown">
+      <div class="item" style="border-color:var(--water)"><div class="lab">From Water Tank</div><div class="val" id="bd-water">&mdash;</div></div>
+      <div class="item" style="border-color:var(--sh)"><div class="lab">From SH Tank</div><div class="val" id="bd-sh">&mdash;</div></div>
+      <div class="item" style="border-color:var(--surf)"><div class="lab">From Surfactant Tank</div><div class="val" id="bd-surf">&mdash;</div></div>
+    </div>
+
+    <h2>Results</h2>
+    <table class="results">
+      <tr><td class="label">Verified finished SH %</td><td class="value" id="out-verifiedSH">&mdash;</td></tr>
+      <tr><td class="label">SH used per minute of spraying</td><td class="value" id="out-shRate">&mdash;</td></tr>
+      <tr><td class="label">Water used per minute of spraying</td><td class="value" id="out-waterRate">&mdash;</td></tr>
+      <tr><td class="label">Surfactant used per minute of spraying</td><td class="value" id="out-surfRate">&mdash;</td></tr>
+      <tr id="row-costGal" style="display:none;"><td class="label">Cost per gallon of finished mix</td><td class="value" id="out-costGal">&mdash;</td></tr>
+      <tr id="row-costMin" style="display:none;"><td class="label">Cost per minute of spraying</td><td class="value" id="out-costMin">&mdash;</td></tr>
+    </table>
+  </section>
+
+  <!-- OPTIONAL COST INPUTS -->
+  <details class="collapsible" id="cost-panel">
+    <summary>Optional Cost Inputs</summary>
+    <div class="content">
+      <div class="input-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="field">
+          <label>SH Cost ($/gallon)</label>
+          <input type="number" id="shCost" min="0" step="0.01" placeholder="e.g. 3.25">
+        </div>
+        <div class="field">
+          <label>Surfactant Cost ($/gallon)</label>
+          <input type="number" id="surfCost" min="0" step="0.01" placeholder="e.g. 18.00">
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- CALIBRATION -->
+  <details class="collapsible" id="calibration-panel">
+    <summary>Calibrate Your System — Bucket Test</summary>
+    <div class="content">
+      <div class="cal-step">
+        <h4>Why Calibrate?</h4>
+        <p style="margin:0;">Even though your dials are linear, your three suction lines may not flow equally at the same dial setting. Differences in hose length, suction lift height, liquid viscosity (SH vs water vs thick surfactant), and fittings all affect real flow. A bucket test measures your ACTUAL flow rates so the calculator corrects for your specific rig.</p>
+      </div>
+
+      <div class="cal-warning">&#9888; Use plain water in ALL three tanks for this test. Never test with live SH. Have three separate clean, labeled containers (1+ gallon each) and a stopwatch ready. Pump must be running at normal working pressure (300 PSI).</div>
+
+      <div class="cal-step">
+        <h4>Test 1 &mdash; SH Line</h4>
+        <ol>
+          <li>Set SH dial to 10. Set Water and Surfactant dials to 0.</li>
+          <li>Place the SH suction line into your water test container.</li>
+          <li>Direct the SH line output into its labeled collection container.</li>
+          <li>Run for exactly 60 seconds, then stop the pump.</li>
+          <li>Measure the collected volume in ounces and enter it below.</li>
+        </ol>
+      </div>
+      <div class="cal-step">
+        <h4>Test 2 &mdash; Water Line</h4>
+        <ol>
+          <li>Set Water dial to 10. Set SH and Surfactant dials to 0.</li>
+          <li>Place the Water suction line into your water test container.</li>
+          <li>Direct the Water line output into its labeled collection container.</li>
+          <li>Run for exactly 60 seconds, then stop the pump.</li>
+          <li>Measure the collected volume in ounces and enter it below.</li>
+        </ol>
+      </div>
+      <div class="cal-step">
+        <h4>Test 3 &mdash; Surfactant Line</h4>
+        <ol>
+          <li>Set Surfactant dial to 10. Set SH and Water dials to 0.</li>
+          <li>Place the Surfactant suction line into your water test container.</li>
+          <li>Direct the Surfactant line output into its labeled collection container.</li>
+          <li>Run for exactly 60 seconds, then stop the pump.</li>
+          <li>Measure the collected volume in ounces and enter it below.</li>
+        </ol>
+      </div>
+
+      <div class="input-grid">
+        <div class="field">
+          <label>SH line flow at dial 10 (oz / 60 sec)</label>
+          <input type="number" id="calSH" min="0" step="0.1" placeholder="e.g. 22">
+        </div>
+        <div class="field">
+          <label>Water line flow at dial 10 (oz / 60 sec)</label>
+          <input type="number" id="calWater" min="0" step="0.1" placeholder="e.g. 300">
+        </div>
+        <div class="field">
+          <label>Surfactant line flow at dial 10 (oz / 60 sec)</label>
+          <input type="number" id="calSurf" min="0" step="0.1" placeholder="e.g. 15">
+        </div>
+      </div>
+
+      <div id="calStatus" style="margin-bottom:10px;"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveCalBtn">Save Calibration</button>
+        <button class="btn btn-secondary" id="resetCalBtn">Reset to Default (Uncalibrated)</button>
+      </div>
+    </div>
+  </details>
+
+</div>
+
+<footer class="app-footer">
+  Clean Streaks Softwash Calculator &bull; <a href="https://www.clean-streaks.com" target="_blank" rel="noopener">www.clean-streaks.com</a><br>
+  For field estimation purposes &mdash; always verify with a bucket test and a test spot before full application.
+</footer>
+
+<!-- MODAL for cheat sheet range picker -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <p id="modalNote"></p>
+    <div class="modal-btns" id="modalBtns"></div>
+    <button class="modal-close" id="modalCloseBtn">Close</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PUMP_GPM = 11;
+  var STORAGE_KEY = 'cs_prop_v1';
+
+  // ---------------- PERSISTED STATE ----------------
+  function loadPersisted(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return {};
+  }
+  function savePersisted(){
+    var data = {
+      stockSH: document.getElementById('stockSH').value,
+      targetSH: document.getElementById('targetSH').value,
+      surfDose: document.getElementById('surfDose').value,
+      shCost: document.getElementById('shCost').value,
+      surfCost: document.getElementById('surfCost').value,
+      calib: calib
+    };
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+  }
+
+  var persisted = loadPersisted();
+  var calib = persisted.calib || null; // {sh, water, surf} in oz/60sec
+
+  // ---------------- SVG GAUGE ----------------
+  function polar(cx,cy,r,angleDeg){
+    var rad = angleDeg * Math.PI/180;
+    return { x: cx + r*Math.cos(rad), y: cy + r*Math.sin(rad) };
+  }
+  function describeArc(cx,cy,r,startAngle,sweep){
+    if(sweep<=0.001) return '';
+    var end = startAngle+sweep;
+    var s = polar(cx,cy,r,startAngle);
+    var e = polar(cx,cy,r,end);
+    var largeArc = sweep>180 ? 1 : 0;
+    return 'M '+s.x.toFixed(2)+' '+s.y.toFixed(2)+' A '+r+' '+r+' 0 '+largeArc+' 1 '+e.x.toFixed(2)+' '+e.y.toFixed(2);
+  }
+
+  var START_ANGLE = 130;
+  var SWEEP_TOTAL = 280;
+  var CX=100, CY=100, R=82;
+
+  function buildGauge(containerId, colorVar){
+    var el = document.getElementById(containerId);
+    var ticks = '';
+    for(var i=0;i<=10;i++){
+      var ang = START_ANGLE + (i/10)*SWEEP_TOTAL;
+      var p1 = polar(CX,CY,R-7,ang);
+      var p2 = polar(CX,CY,R,ang);
+      var lp = polar(CX,CY,R+13,ang);
+      ticks += '<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="#9AA9B6" stroke-width="2"/>';
+      ticks += '<text x="'+lp.x.toFixed(1)+'" y="'+lp.y.toFixed(1)+'" font-size="9" fill="#5B6B7A" text-anchor="middle" dominant-baseline="middle" font-weight="700">'+i+'</text>';
+    }
+    var track = describeArc(CX,CY,R,START_ANGLE,SWEEP_TOTAL);
+    var svg = '' +
+      '<svg viewBox="0 0 200 200">' +
+        '<path d="'+track+'" fill="none" stroke="#E4E9EE" stroke-width="10" stroke-linecap="round"/>' +
+        '<path id="'+containerId+'-fill" d="" fill="none" stroke="'+colorVar+'" stroke-width="10" stroke-linecap="round"/>' +
+        ticks +
+        '<circle cx="100" cy="100" r="7" fill="'+colorVar+'"/>' +
+        '<line id="'+containerId+'-needle" class="dial-needle" x1="100" y1="100" x2="100" y2="30" stroke="'+colorVar+'" stroke-width="4" stroke-linecap="round" transform="rotate(-140 100 100)"/>' +
+      '</svg>';
+    el.innerHTML = svg;
+  }
+
+  function updateGauge(containerId, value){
+    var v = Math.max(0, Math.min(10, value));
+    var sweep = (v/10)*SWEEP_TOTAL;
+    var fillPath = document.getElementById(containerId+'-fill');
+    fillPath.setAttribute('d', describeArc(CX,CY,R,START_ANGLE,sweep));
+    var rotation = (v/10)*SWEEP_TOTAL - 140;
+    var needle = document.getElementById(containerId+'-needle');
+    needle.setAttribute('transform', 'rotate('+rotation.toFixed(2)+' 100 100)');
+  }
+
+  buildGauge('gauge-water', 'var(--water)');
+  buildGauge('gauge-sh', 'var(--sh)');
+  buildGauge('gauge-surf', 'var(--surf)');
+
+  // ---------------- HELPERS ----------------
+  function roundHalf(x){ return Math.round(x*2)/2; }
+  function fmt(n, d){ if(!isFinite(n)) return '\u2014'; return n.toFixed(d==null?2:d); }
+
+  // ---------------- CORE CALCULATION ----------------
+  function calculate(){
+    var stockSH = parseFloat(document.getElementById('stockSH').value);
+    var targetSH = parseFloat(document.getElementById('targetSH').value);
+    var surfDose = parseFloat(document.getElementById('surfDose').value);
+    var shCost = parseFloat(document.getElementById('shCost').value);
+    var surfCost = parseFloat(document.getElementById('surfCost').value);
+
+    var messages = [];
+    var msgBox = document.getElementById('messages');
+
+    if(isNaN(stockSH) || stockSH<=0){ messages.push({t:'error', m:'Enter a valid stock SH strength greater than 0%.'}); }
+    if(isNaN(targetSH) || targetSH<0){ messages.push({t:'error', m:'Enter a valid target finished SH %.'}); }
+    if(isNaN(surfDose) || surfDose<0){ messages.push({t:'error', m:'Enter a valid surfactant dose (oz/gal).'}); }
+
+    if(messages.length){ renderMessages(messages); clearOutputs(); return; }
+
+    var SH_fraction = targetSH / stockSH;
+
+    if(SH_fraction > 1){
+      messages.push({t:'error', m:'Target SH% cannot exceed stock SH%. Lower your target or use stronger stock.'});
+      renderMessages(messages); clearOutputs(); return;
+    }
+
+    var Surfactant_fraction = surfDose / 128;
+    var Water_fraction = 1 - SH_fraction - Surfactant_fraction;
+
+    if(Water_fraction < 0){
+      messages.push({t:'error', m:'Surfactant dose is too high — leaves no room for water in the mix. Reduce oz/gal.'});
+      renderMessages(messages); clearOutputs(); return;
+    }
+
+    if(SH_fraction > 0.95){
+      messages.push({t:'warn', m:'Your target strength is very close to or exceeds your stock SH strength. Check your inputs.'});
+    }
+
+    // ---- DIAL CALCULATION ----
+    var dw, dsh, dsf;
+
+    if(calib && calib.sh>0 && calib.water>0 && calib.surf>0){
+      // Calibrated flow-weighted math
+      var flowSH = calib.sh/10, flowW = calib.water/10, flowSf = calib.surf/10;
+      if(SH_fraction > 0.00001){
+        dsh = 10;
+        dw = (dsh*flowSH*(Water_fraction/SH_fraction)) / flowW;
+        dsf = Surfactant_fraction>0 ? (dsh*flowSH*(Surfactant_fraction/SH_fraction)) / flowSf : 0;
+      } else if(Water_fraction > 0.00001){
+        dw = 10; dsh = 0;
+        dsf = Surfactant_fraction>0 ? (dw*flowW*(Surfactant_fraction/Water_fraction)) / flowSf : 0;
+      } else {
+        dw=0; dsh=0; dsf=10;
+      }
+      var maxDial = Math.max(dw,dsh,dsf);
+      if(maxDial > 10){
+        var scale = 10/maxDial;
+        dw*=scale; dsh*=scale; dsf*=scale;
+      }
+    } else {
+      // Uncalibrated normalized math
+      var maxFrac = Math.max(SH_fraction, Water_fraction, Surfactant_fraction);
+      if(maxFrac <= 0) maxFrac = 1;
+      dsh = (SH_fraction/maxFrac)*10;
+      dw = (Water_fraction/maxFrac)*10;
+      dsf = (Surfactant_fraction/maxFrac)*10;
+    }
+
+    dw = roundHalf(Math.max(0, Math.min(10, dw)));
+    dsh = roundHalf(Math.max(0, Math.min(10, dsh)));
+    dsf = roundHalf(Math.max(0, Math.min(10, dsf)));
+
+    // ---- BACK-CALCULATE VERIFIED FRACTIONS FROM ROUNDED DIALS ----
+    var wUnit, shUnit, sfUnit;
+    if(calib && calib.sh>0 && calib.water>0 && calib.surf>0){
+      wUnit = calib.water/10; shUnit = calib.sh/10; sfUnit = calib.surf/10;
+    } else {
+      wUnit = 1; shUnit = 1; sfUnit = 1; // assume equal flow per dial unit across lines
+    }
+    var wFlow = dw*wUnit, shFlow = dsh*shUnit, sfFlow = dsf*sfUnit;
+    var totalFlowUnits = wFlow + shFlow + sfFlow;
+
+    var vWater, vSH, vSurf;
+    if(totalFlowUnits > 0){
+      vWater = wFlow/totalFlowUnits;
+      vSH = shFlow/totalFlowUnits;
+      vSurf = sfFlow/totalFlowUnits;
+    } else {
+      vWater=0; vSH=0; vSurf=0;
+    }
+
+    var verifiedSH = vSH * stockSH;
+
+    // ---- ZERO DIAL WARNINGS ----
+    if(dw===0) messages.push({t:'warn', m:'Water valve calculates to 0 — that line is fully closed.'});
+    if(dsh===0) messages.push({t:'warn', m:'SH valve calculates to 0 — that line is fully closed.'});
+    if(dsf===0) messages.push({t:'warn', m:'Surfactant valve calculates to 0 — that line is fully closed.'});
+
+    renderMessages(messages);
+
+    // ---- RENDER DIALS ----
+    updateGauge('gauge-water', dw);
+    updateGauge('gauge-sh', dsh);
+    updateGauge('gauge-surf', dsf);
+    document.getElementById('water-num').textContent = dw.toFixed(1);
+    document.getElementById('sh-num').textContent = dsh.toFixed(1);
+    document.getElementById('surf-num').textContent = dsf.toFixed(1);
+    document.getElementById('water-zero').style.display = dw===0 ? 'block' : 'none';
+    document.getElementById('sh-zero').style.display = dsh===0 ? 'block' : 'none';
+    document.getElementById('surf-zero').style.display = dsf===0 ? 'block' : 'none';
+
+    // ---- PER GALLON BREAKDOWN ----
+    document.getElementById('bd-water').textContent = fmt(vWater,3)+' gal  ('+fmt(vWater*128,1)+' oz)';
+    document.getElementById('bd-sh').textContent = fmt(vSH,3)+' gal  ('+fmt(vSH*128,1)+' oz)';
+    document.getElementById('bd-surf').textContent = fmt(vSurf,4)+' gal  ('+fmt(vSurf*128,2)+' oz)';
+
+    // ---- RESULTS ----
+    document.getElementById('out-verifiedSH').textContent = fmt(verifiedSH,2)+'%';
+    document.getElementById('out-shRate').textContent = fmt(vSH*PUMP_GPM,3)+' gal/min';
+    document.getElementById('out-waterRate').textContent = fmt(vWater*PUMP_GPM,2)+' gal/min';
+    document.getElementById('out-surfRate').textContent = fmt(vSurf*PUMP_GPM*128,2)+' oz/min';
+
+    var costPerGalMix = 0;
+    var hasCost = false;
+    if(!isNaN(shCost) && shCost>0){ costPerGalMix += vSH*shCost; hasCost = true; }
+    if(!isNaN(surfCost) && surfCost>0){ costPerGalMix += vSurf*surfCost; hasCost = true; }
+
+    if(hasCost){
+      document.getElementById('row-costGal').style.display = '';
+      document.getElementById('row-costMin').style.display = '';
+      document.getElementById('out-costGal').textContent = '$'+fmt(costPerGalMix,3);
+      document.getElementById('out-costMin').textContent = '$'+fmt(costPerGalMix*PUMP_GPM,2);
+    } else {
+      document.getElementById('row-costGal').style.display = 'none';
+      document.getElementById('row-costMin').style.display = 'none';
+    }
+
+    document.getElementById('calBadge').style.display = (calib && calib.sh>0) ? 'inline-block' : 'none';
+
+    savePersisted();
+  }
+
+  function renderMessages(messages){
+    var box = document.getElementById('messages');
+    box.innerHTML = messages.map(function(msg){
+      return '<div class="msg '+(msg.t==='error'?'error':'warn')+'">'+(msg.t==='error'?'\u26D4 ':'\u26A0 ')+msg.m+'</div>';
+    }).join('');
+  }
+
+  function clearOutputs(){
+    updateGauge('gauge-water',0); updateGauge('gauge-sh',0); updateGauge('gauge-surf',0);
+    ['water-num','sh-num','surf-num'].forEach(function(id){ document.getElementById(id).textContent='0.0'; });
+    ['water-zero','sh-zero','surf-zero'].forEach(function(id){ document.getElementById(id).style.display='none'; });
+    ['bd-water','bd-sh','bd-surf','out-verifiedSH','out-shRate','out-waterRate','out-surfRate'].forEach(function(id){
+      document.getElementById(id).textContent = '\u2014';
+    });
+    document.getElementById('row-costGal').style.display='none';
+    document.getElementById('row-costMin').style.display='none';
+  }
+
+  // ---------------- CHEAT SHEET ----------------
+  var MIXES = [
+    { app:'Roof Wash — Asphalt Shingle', low:3.0, high:4.0, note:'Standard ARMA guideline. Heavy growth = upper range' },
+    { app:'House Wash — Vinyl / Aluminum', low:1.0, high:1.5, note:'Lower end for light dirt, upper for oxidation/mildew' },
+    { app:'House Wash — Hardie / Stucco / EIFS', low:1.5, high:2.0, note:'More porous surfaces hold contamination deeper' },
+    { app:'House Wash — Painted Wood', low:0.5, high:1.0, note:'Stay low to protect paint integrity' },
+    { app:'Wood Fence / Deck (raw/bare wood)', low:0.5, high:1.0, note:'Lighten further if wood is weathered or thin' },
+    { app:'Composite Decking (Trex etc.)', low:1.0, high:1.5, note:'Manufacturer guidelines vary — always rinse well' },
+    { app:'Concrete / Flatwork Pre-treat', low:2.0, high:3.0, note:'Dwell time critical — SH kills organics before wash' },
+    { app:'Concrete Post-treat / Rinse', low:0.5, high:1.0, note:'Light application after pressure wash' },
+    { app:'Paver Prep (before sealing)', low:1.5, high:2.0, note:'Must be fully neutralized before sealer application' },
+    { app:'Gutter Exterior Whitening', low:1.0, high:1.0, note:'Combined with gutter grenade or similar degreaser' },
+    { app:'Heavy Organic / Black Algae', low:4.0, high:5.0, plusLabel:true, note:'Worst cases only. Dwell and reapply if needed' },
+    { app:'Rust Stains', na:true, note:'SH ineffective on rust. Use oxalic acid or F9 BARC instead.' }
+  ];
+
+  function renderCheatSheet(){
+    var grid = document.getElementById('cheatGrid');
+    grid.innerHTML = MIXES.map(function(mix, idx){
+      var rangeLabel;
+      if(mix.na){ rangeLabel = '\u26A0\uFE0F N/A'; }
+      else if(mix.low===mix.high){ rangeLabel = mix.low.toFixed(1)+'%'; }
+      else if(mix.plusLabel){ rangeLabel = mix.low.toFixed(1)+'%+'; }
+      else { rangeLabel = mix.low.toFixed(1)+'% – '+mix.high.toFixed(1)+'%'; }
+      return '<button type="button" class="cheat-card'+(mix.na?' na':'')+'" data-idx="'+idx+'">' +
+        '<div class="app-name">'+mix.app+'</div>' +
+        '<div class="range'+(mix.na?' na':'')+'">'+rangeLabel+'</div>' +
+        '<div class="note">'+mix.note+'</div>' +
+      '</button>';
+    }).join('');
+
+    grid.querySelectorAll('.cheat-card').forEach(function(card){
+      card.addEventListener('click', function(){
+        var mix = MIXES[parseInt(card.dataset.idx,10)];
+        if(mix.na){ openNaModal(mix); return; }
+        if(mix.low === mix.high){
+          document.getElementById('targetSH').value = mix.low;
+          calculate();
+          return;
+        }
+        openRangeModal(mix);
+      });
+    });
+  }
+
+  function openRangeModal(mix){
+    var mid = (mix.low+mix.high)/2;
+    document.getElementById('modalTitle').textContent = mix.app;
+    document.getElementById('modalNote').textContent = mix.note;
+    var highLabel = mix.plusLabel ? mix.high.toFixed(1)+'%+' : mix.high.toFixed(2)+'%';
+    var btns = [
+      { label:'Low — '+mix.low.toFixed(2)+'%', val:mix.low },
+      { label:'Mid — '+mid.toFixed(2)+'%', val:mid },
+      { label:'High — '+highLabel, val:mix.high }
+    ];
+    document.getElementById('modalBtns').innerHTML = btns.map(function(b,i){
+      return '<button type="button" class="modal-btn" data-val="'+b.val+'">'+b.label+'</button>';
+    }).join('');
+    document.querySelectorAll('#modalBtns .modal-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        document.getElementById('targetSH').value = parseFloat(b.dataset.val);
+        closeModal();
+        calculate();
+      });
+    });
+    openModal();
+  }
+
+  function openNaModal(mix){
+    document.getElementById('modalTitle').textContent = mix.app;
+    document.getElementById('modalNote').textContent = mix.note;
+    document.getElementById('modalBtns').innerHTML = '';
+    openModal();
+  }
+
+  function openModal(){ document.getElementById('modalBackdrop').classList.add('open'); }
+  function closeModal(){ document.getElementById('modalBackdrop').classList.remove('open'); }
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  document.getElementById('modalBackdrop').addEventListener('click', function(e){
+    if(e.target.id === 'modalBackdrop') closeModal();
+  });
+
+  // ---------------- CALIBRATION ----------------
+  function renderCalStatus(){
+    var box = document.getElementById('calStatus');
+    if(calib && calib.sh>0 && calib.water>0 && calib.surf>0){
+      box.innerHTML = '<span class="cal-badge-ok">Calibrated</span><br>' +
+        'SH: '+calib.sh+' oz/60s &nbsp;|&nbsp; Water: '+calib.water+' oz/60s &nbsp;|&nbsp; Surfactant: '+calib.surf+' oz/60s';
+    } else {
+      box.innerHTML = '<span style="color:var(--gray-text); font-weight:700; font-size:13px;">Not calibrated — using default linear dial math.</span>';
+    }
+  }
+
+  document.getElementById('saveCalBtn').addEventListener('click', function(){
+    var sh = parseFloat(document.getElementById('calSH').value);
+    var w = parseFloat(document.getElementById('calWater').value);
+    var sf = parseFloat(document.getElementById('calSurf').value);
+    if(isNaN(sh)||isNaN(w)||isNaN(sf)||sh<=0||w<=0||sf<=0){
+      alert('Please enter all three bucket test measurements (ounces collected in 60 seconds) as positive numbers.');
+      return;
+    }
+    calib = { sh:sh, water:w, surf:sf };
+    renderCalStatus();
+    calculate();
+  });
+
+  document.getElementById('resetCalBtn').addEventListener('click', function(){
+    calib = null;
+    document.getElementById('calSH').value = '';
+    document.getElementById('calWater').value = '';
+    document.getElementById('calSurf').value = '';
+    renderCalStatus();
+    calculate();
+  });
+
+  // ---------------- PRINT: force-open collapsibles ----------------
+  var wasOpen = [];
+  window.addEventListener('beforeprint', function(){
+    document.querySelectorAll('details.collapsible').forEach(function(d, i){
+      wasOpen[i] = d.open; d.open = true;
+    });
+  });
+  window.addEventListener('afterprint', function(){
+    document.querySelectorAll('details.collapsible').forEach(function(d, i){
+      d.open = wasOpen[i];
+    });
+  });
+
+  // ---------------- INIT ----------------
+  function init(){
+    if(persisted.stockSH) document.getElementById('stockSH').value = persisted.stockSH;
+    if(persisted.targetSH) document.getElementById('targetSH').value = persisted.targetSH;
+    if(persisted.surfDose) document.getElementById('surfDose').value = persisted.surfDose;
+    if(persisted.shCost) document.getElementById('shCost').value = persisted.shCost;
+    if(persisted.surfCost) document.getElementById('surfCost').value = persisted.surfCost;
+
+    if(calib){
+      document.getElementById('calSH').value = calib.sh;
+      document.getElementById('calWater').value = calib.water;
+      document.getElementById('calSurf').value = calib.surf;
+    }
+
+    renderCheatSheet();
+    renderCalStatus();
+
+    ['stockSH','targetSH','surfDose','shCost','surfCost'].forEach(function(id){
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+
+    calculate();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+
+</body>
+</html>
